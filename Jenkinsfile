@@ -21,10 +21,10 @@ pipeline {
         }
 
         // 3. TESTS
-        stage('Tests') {
+        stage('Tests et JaCoCo') {
             steps {
                 dir('backend') {
-                    sh 'mvn test -DskipTests'
+                    sh 'mvn -B clean verify'
                 }
             }
         }

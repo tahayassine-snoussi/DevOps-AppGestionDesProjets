@@ -6,6 +6,7 @@ import tn.esprit.backend.entity.ProjetDetaille;
 import tn.esprit.backend.service.IProjetDetailleService;
 
 import java.util.List;
+import tn.esprit.backend.dto.ProjetDetailleDto;
 
 @RestController
 @RequestMapping("/projet-detaille")
@@ -15,14 +16,15 @@ public class ProjetDetailleController {
 
     IProjetDetailleService projetDetailleService;
 
+
     @PostMapping("/add")
-    public ProjetDetaille addProjetDetaille(@RequestBody ProjetDetaille projetDetaille) {
-        return projetDetailleService.addProjetDetaille(projetDetaille);
+    public ProjetDetaille addProjetDetaille(@RequestBody ProjetDetailleDto dto) {
+        return projetDetailleService.addProjetDetaille(dto.toEntity());
     }
 
     @PutMapping("/update")
-    public ProjetDetaille updateProjetDetaille(@RequestBody ProjetDetaille projetDetaille) {
-        return projetDetailleService.updateProjetDetaille(projetDetaille);
+    public ProjetDetaille updateProjetDetaille(@RequestBody ProjetDetailleDto dto) {
+        return projetDetailleService.updateProjetDetaille(dto.toEntity());
     }
 
     @DeleteMapping("/delete/{id}")

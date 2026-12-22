@@ -6,6 +6,7 @@ import tn.esprit.backend.entity.Entreprise;
 import tn.esprit.backend.service.IEntrepriseService;
 
 import java.util.List;
+import tn.esprit.backend.dto.EntrepriseDto;
 
 @RestController
 @RequestMapping("/entreprise")
@@ -16,13 +17,13 @@ public class EntrepriseController {
     IEntrepriseService entrepriseService;
 
     @PostMapping("/add")
-    public Entreprise addEntreprise(@RequestBody Entreprise entreprise) {
-        return entrepriseService.addEntreprise(entreprise);
+    public Entreprise addEntreprise(@RequestBody EntrepriseDto dto) {
+        return entrepriseService.addEntreprise(dto.toEntity());
     }
 
     @PutMapping("/update")
-    public Entreprise updateEntreprise(@RequestBody Entreprise entreprise) {
-        return entrepriseService.updateEntreprise(entreprise);
+    public Entreprise updateEntreprise(@RequestBody EntrepriseDto dto) {
+        return entrepriseService.updateEntreprise(dto.toEntity());
     }
 
     @DeleteMapping("/delete/{id}")
