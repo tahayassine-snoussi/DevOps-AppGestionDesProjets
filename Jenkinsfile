@@ -1,4 +1,3 @@
-
 pipeline {
     agent any
 
@@ -58,55 +57,49 @@ pipeline {
             }
         }
 
-        // 7. DOCKER VERIFICATION
-        stage('Docker - Vérification') {
+        // 7. VERIFICATION KUBERNETES
+        stage('Kubernetes - Vérification') {
             steps {
-                sh 'docker --version'
-                sh 'docker compose version'
+                sh 'kubectl get nodes'
             }
         }
 
-        // 8. DOCKER BUILD
+        // 8. BUILD DES IMAGES + CHARGEMENT DANS MINIKUBE
         stage('Docker - Build des images') {
             steps {
-                sh 'docker compose build'
+                sh 'docker build --label app=projets -t projets-backend:$BUILD_NUMBER ./backend'
+                sh 'docker build --label app=projets -t projets-frontend:$BUILD_NUMBER ./frontend'
+                sh 'docker save projets-backend:$BUILD_NUMBER projets-frontend:$BUILD_NUMBER | docker exec -i minikube docker load'
+                sh 'docker rmi projets-backend:$BUILD_NUMBER projets-frontend:$BUILD_NUMBER'
             }
         }
 
-        // 9. DOCKER DEPLOYMENT
-        stage('Docker - Déploiement') {
+        // 9. DEPLOIEMENT KUBERNETES
+        stage('Kubernetes - Déploiement') {
             steps {
-                sh 'docker compose down || true'
-                sh 'docker compose up -d'
-                sh 'docker compose ps'
+                sh 'sed "s/IMAGE_TAG/$BUILD_NUMBER/g" k8s/app.yaml | kubectl apply -f -'
+                sh 'kubectl rollout status deployment/mysql -n devops --timeout=300s'
+                sh 'kubectl rollout status deployment/spring -n devops --timeout=300s'
+                sh 'kubectl rollout status deployment/frontend -n devops --timeout=120s'
+                sh 'kubectl get pods,svc -n devops'
             }
         }
 
         // 10. HEALTH CHECK
         stage('Test de santé') {
             steps {
-                sh '''
-                for i in $(seq 1 30); do
-                    if curl -sf http://localhost:8083/entreprise/all; then
-                        echo ""
-                        echo "Backend OK"
-                        exit 0
-                    fi
-
-                    echo "Attente du backend... ($i/30)"
-                    sleep 5
-                done
-
-                echo "Le backend ne répond pas"
-                exit 1
-                '''
+                sh 'curl -sf --retry 30 --retry-delay 5 --retry-all-errors http://localhost:8083/entreprise/all'
             }
         }
     }
 
     post {
+        success {
+            sh 'docker exec minikube docker image prune -af --filter label=app=projets || true'
+        }
         failure {
-            sh 'docker compose logs || true'
+            sh 'kubectl get pods -n devops || true'
+            sh 'kubectl logs -n devops deployment/spring --tail=100 || true'
         }
     }
 }
