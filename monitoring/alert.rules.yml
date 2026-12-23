@@ -1,0 +1,12 @@
+groups:
+  - name: projet
+    rules:
+      - alert: CpuVmEleve
+        expr: 100 - avg(rate(node_cpu_seconds_total{mode="idle"}[2m])) * 100 > 80
+        for: 2m
+      - alert: JenkinsSansExecuteur
+        expr: sum(default_jenkins_executors_available) == 0
+        for: 5m
+      - alert: SpringErreurs5xx
+        expr: sum(rate(http_server_requests_seconds_count{status=~"5.."}[5m])) / sum(rate(http_server_requests_seconds_count[5m])) > 0.05
+        for: 1m

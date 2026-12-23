@@ -91,6 +91,15 @@ pipeline {
                 sh 'curl -sf --retry 30 --retry-delay 5 --retry-all-errors http://localhost:8083/entreprise/all'
             }
         }
+
+        // 11 . MONITORING
+        stage('Monitoring') {
+            steps {
+                sh 'docker compose -p monitoring -f monitoring/docker-compose.yml up -d --force-recreate'
+                sh 'curl -sf --retry 20 --retry-delay 3 --retry-all-errors http://localhost:9090/-/healthy'
+            }
+        }
+
     }
 
     post {
