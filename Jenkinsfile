@@ -132,13 +132,25 @@ pipeline {
         }
     }
 
+    // NOTIFICATIONS PAR EMAIL (NOTIFY_EMAIL est défini dans Jenkins, Global properties)
     post {
         success {
             sh 'docker exec minikube docker image prune -af --filter label=app=projets || true'
+            mail to: env.NOTIFY_EMAIL,
+                 subject: "SUCCESS: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
+                 body: "Le build a réussi.\nDétails : ${env.BUILD_URL}\nApplication : http://192.168.33.10:4200"
+        }
+        unstable {
+            mail to: env.NOTIFY_EMAIL,
+                 subject: "UNSTABLE: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
+                 body: "Build instable.\nDétails : ${env.BUILD_URL}"
         }
         failure {
             sh 'kubectl get pods -n devops || true'
             sh 'kubectl logs -n devops deployment/spring --tail=100 || true'
+            mail to: env.NOTIFY_EMAIL,
+                 subject: "FAILURE: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
+                 body: "Le build a échoué.\nConsole : ${env.BUILD_URL}console"
         }
     }
 }
