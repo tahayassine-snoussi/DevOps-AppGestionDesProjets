@@ -17,6 +17,7 @@ services:
 
   backend:
     build: ./backend
+    image: tahayassinesnoussi_4actuariat_appgestiondesprojets-backend
     container_name: projets-backend
     environment:
       SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/test_db?createDatabaseIfNotExist=true
@@ -32,6 +33,7 @@ services:
 
   frontend:
     build: ./frontend
+    image: tahayassinesnoussi_4actuariat_appgestiondesprojets-frontend
     container_name: projets-frontend
     ports:
       - "4200:80"

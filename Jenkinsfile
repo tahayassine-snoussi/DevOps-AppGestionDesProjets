@@ -1,6 +1,10 @@
 pipeline {
     agent any
 
+    environment {
+        IMAGE = 'tahayassinesnoussi_4actuariat_appgestiondesprojets'
+    }
+
     stages {
 
         // 1. GIT
@@ -67,10 +71,10 @@ pipeline {
         // 8. BUILD DES IMAGES + CHARGEMENT DANS MINIKUBE
         stage('Docker - Build des images') {
             steps {
-                sh 'docker build --label app=projets -t projets-backend:$BUILD_NUMBER ./backend'
-                sh 'docker build --label app=projets -t projets-frontend:$BUILD_NUMBER ./frontend'
-                sh 'docker save projets-backend:$BUILD_NUMBER projets-frontend:$BUILD_NUMBER | docker exec -i minikube docker load'
-                sh 'docker rmi projets-backend:$BUILD_NUMBER projets-frontend:$BUILD_NUMBER'
+                sh 'docker build --label app=projets -t ${IMAGE}-backend:$BUILD_NUMBER ./backend'
+                sh 'docker build --label app=projets -t ${IMAGE}-frontend:$BUILD_NUMBER ./frontend'
+                sh 'docker save ${IMAGE}-backend:$BUILD_NUMBER ${IMAGE}-frontend:$BUILD_NUMBER | docker exec -i minikube docker load'
+                sh 'docker rmi ${IMAGE}-backend:$BUILD_NUMBER ${IMAGE}-frontend:$BUILD_NUMBER'
             }
         }
 
@@ -92,14 +96,13 @@ pipeline {
             }
         }
 
-        // 11 . MONITORING
+        // 11. MONITORING
         stage('Monitoring') {
             steps {
                 sh 'docker compose -p monitoring -f monitoring/docker-compose.yml up -d --force-recreate'
                 sh 'curl -sf --retry 20 --retry-delay 3 --retry-all-errors http://localhost:9090/-/healthy'
             }
         }
-
     }
 
     post {

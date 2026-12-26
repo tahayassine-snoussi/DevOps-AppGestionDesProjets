@@ -86,7 +86,7 @@ spec:
     spec:
       containers:
         - name: spring
-          image: projets-backend:IMAGE_TAG
+          image: tahayassinesnoussi_4actuariat_appgestiondesprojets-backend:IMAGE_TAG
           imagePullPolicy: Never
           ports: [{containerPort: 8080}]
           envFrom:
@@ -118,7 +118,7 @@ spec:
     spec:
       containers:
         - name: frontend
-          image: projets-frontend:IMAGE_TAG
+          image: tahayassinesnoussi_4actuariat_appgestiondesprojets-frontend:IMAGE_TAG
           imagePullPolicy: Never
           ports: [{containerPort: 80}]
 ---
