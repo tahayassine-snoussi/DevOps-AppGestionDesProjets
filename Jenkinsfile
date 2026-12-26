@@ -1,6 +1,10 @@
 pipeline {
     agent any
 
+    options {
+        disableConcurrentBuilds()
+    }
+
     environment {
         IMAGE = 'tahayassinesnoussi_4actuariat_appgestiondesprojets'
     }
@@ -74,7 +78,30 @@ pipeline {
                 sh 'docker build --label app=projets -t ${IMAGE}-backend:$BUILD_NUMBER ./backend'
                 sh 'docker build --label app=projets -t ${IMAGE}-frontend:$BUILD_NUMBER ./frontend'
                 sh 'docker save ${IMAGE}-backend:$BUILD_NUMBER ${IMAGE}-frontend:$BUILD_NUMBER | docker exec -i minikube docker load'
-                sh 'docker rmi ${IMAGE}-backend:$BUILD_NUMBER ${IMAGE}-frontend:$BUILD_NUMBER'
+            }
+        }
+
+        // PUSH VERS DOCKER HUB
+        stage('Docker Hub - Push') {
+            steps {
+                withCredentials([usernamePassword(credentialsId: 'dockerhub', usernameVariable: 'DH_USER', passwordVariable: 'DH_TOKEN')]) {
+                    sh '''
+                        echo "$DH_TOKEN" | docker login -u "$DH_USER" --password-stdin
+                        for s in backend frontend; do
+                            for tag in $BUILD_NUMBER latest; do
+                                docker tag $IMAGE-$s:$BUILD_NUMBER $DH_USER/$IMAGE-$s:$tag
+                                docker push $DH_USER/$IMAGE-$s:$tag
+                                docker rmi $DH_USER/$IMAGE-$s:$tag
+                            done
+                            docker rmi $IMAGE-$s:$BUILD_NUMBER
+                        done
+                    '''
+                }
+            }
+            post {
+                always {
+                    sh 'docker logout || true'
+                }
             }
         }
 
